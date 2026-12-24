@@ -1,0 +1,987 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>ServeEase | Home Services</title>
+
+    <link rel="stylesheet" href="style.css">
+
+    <script>
+        // Show the role picker before loading customer features.
+        function checkLogin() {
+            try {
+                if (sessionStorage.getItem("serveeaseDemoLogin") === "yes" &&
+                    sessionStorage.getItem("serveeaseRole") === "customer") {
+                    return true;
+                }
+            } catch {}
+
+            document.documentElement.hidden = true;
+
+            const id = Number(
+                new URLSearchParams(location.search).get("provider")
+            );
+
+            const query = Number.isSafeInteger(id) && id > 0
+                ? "?provider=" + id
+                : "";
+
+            location.replace("login.html" + query);
+
+            return false;
+        }
+
+        if (checkLogin()) {
+            window.addEventListener("pageshow", event => {
+                if (event.persisted) checkLogin();
+            });
+
+            document.addEventListener("DOMContentLoaded", () => {
+
+                for (const file of [
+                    "customer.js",
+                    "app.js",
+                    "alerts.js",
+                    "language.js"
+                ]) {
+                    const script = document.createElement("script");
+
+                    script.async = false;
+                    script.src = file;
+
+                    script.onerror = () => {
+                        document.getElementById("load-error").textContent =
+                            "Could not load " + file +
+                            ". Check the filename and refresh.";
+                    };
+
+                    document.body.append(script);
+                }
+            });
+        }
+    </script>
+
+    <style>
+
+        .navbar nav {
+            flex-wrap: wrap;
+        }
+
+        #load-error:not(:empty),
+        .demo-note {
+            margin: 0 auto 18px;
+            max-width: 680px;
+            text-align: center;
+            color: var(--gray);
+        }
+
+        /* Nutrition card */
+
+        .service-card[data-service="Nutrition"]::before {
+            display: none;
+        }
+
+        .service-card[data-service="Nutrition"] {
+            grid-column: 1 / -1;
+            display: grid;
+            grid-template-columns: auto 1fr auto;
+            align-items: center;
+            gap: 4px 18px;
+        }
+
+        [data-service="Nutrition"] .service-icon {
+            grid-row: 1 / 3;
+            margin: 0;
+        }
+
+        [data-service="Nutrition"] h3,
+        [data-service="Nutrition"] p {
+            margin: 0;
+            min-height: 0;
+        }
+
+        [data-service="Nutrition"] button {
+            grid-area: 1 / 3 / 3 / 4;
+            margin: 0;
+        }
+
+        /* Search results */
+
+        .se-directory {
+            max-width: 540px;
+            margin-top: 12px;
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            overflow: hidden;
+        }
+
+        .se-count {
+            display: block;
+            padding: 10px 14px;
+            background: var(--accent);
+        }
+
+        .se-results {
+            max-height: 230px;
+            overflow-y: auto;
+        }
+
+        .se-results .se-result {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            width: 100%;
+            padding: 12px 14px;
+            text-align: left;
+            background: var(--surface);
+            color: var(--dark);
+            border-bottom: 1px solid var(--border);
+        }
+
+        .se-result span {
+            min-width: 0;
+            overflow-wrap: anywhere;
+        }
+
+        .se-result small {
+            display: block;
+            color: var(--gray);
+        }
+
+        .se-result b {
+            white-space: nowrap;
+            color: var(--primary);
+        }
+
+        .se-results .se-result:is(:hover, :focus-visible) {
+            background: var(--accent);
+            transform: none;
+            outline-offset: -3px;
+        }
+
+        /* Responsive design */
+
+        @media (max-width: 600px) {
+
+            .service-card[data-service="Nutrition"] {
+                display: flex;
+                align-items: stretch;
+                gap: 10px;
+            }
+
+            .estimate-container > *,
+            .hero-content {
+                min-width: 0;
+            }
+
+            .estimate-row {
+                flex-wrap: wrap;
+            }
+        }
+
+    </style>
+
+</head>
+
+<body>
+
+<noscript>
+    Enable JavaScript to sign in and book a service.
+</noscript>
+
+<!-- NAVIGATION BAR -->
+
+<header class="navbar">
+
+    <a href="#home" class="logo">
+        Serve<span>Ease</span>
+    </a>
+
+    <nav aria-label="Main navigation">
+
+        <a href="#home">Home</a>
+
+        <a href="#services">Services</a>
+
+        <a href="#estimate">Estimate</a>
+
+        <a href="#booking">Booking</a>
+
+        <a href="#bookings">My Bookings</a>
+
+        <button type="button" class="login_btn">
+            Logout
+        </button>
+
+    </nav>
+
+</header>
+
+<main>
+
+    <p id="load-error" role="alert"></p>
+
+    <!-- HERO SECTION -->
+
+    <section id="home" class="hero">
+
+        <div class="hero-content">
+
+            <h1>Home Services, Made Easy.</h1>
+
+            <p>
+                Find trusted professionals and book
+                services at your convenience.
+            </p>
+
+            <div class="search" role="search">
+
+                <input
+                        type="search"
+                        id="search"
+                        autocomplete="off"
+                        placeholder="Service, name or city"
+                        aria-label="Search by service, name or city"
+                >
+
+                <button
+                        type="button"
+                        id="searchBtn"
+                        class="search_btn">
+                    Search
+                </button>
+
+            </div>
+
+        </div>
+
+    </section>
+
+    <!-- SERVICE CATEGORIES -->
+
+    <section class="services" id="services">
+
+        <h2>Explore Our Services</h2>
+
+        <div class="service-container">
+
+            <!-- Plumbing -->
+
+            <div class="service-card" data-service="Plumbing">
+
+          <span class="service-icon" aria-hidden="true">
+            🔧
+          </span>
+
+                <h3>Plumbing</h3>
+
+                <p>
+                    Get professional plumbing and leak repair services.
+                </p>
+
+                <button type="button">View Providers</button>
+
+            </div>
+
+            <!-- Electrical -->
+
+            <div class="service-card" data-service="Electrical">
+
+          <span class="service-icon" aria-hidden="true">
+            ⚡
+          </span>
+
+                <h3>Electrical</h3>
+
+                <p>
+                    Electrical repairs and installation services.
+                </p>
+
+                <button type="button">View Providers</button>
+
+            </div>
+
+            <!-- Cleaning -->
+
+            <div class="service-card" data-service="Cleaning">
+
+          <span class="service-icon" aria-hidden="true">
+            🧹
+          </span>
+
+                <h3>Cleaning</h3>
+
+                <p>
+                    Professional home and bathroom cleaning.
+                </p>
+
+                <button type="button">View Providers</button>
+
+            </div>
+
+            <!-- AC Repair -->
+
+            <div class="service-card" data-service="AC Repair">
+
+          <span class="service-icon" aria-hidden="true">
+            ❄️
+          </span>
+
+                <h3>AC Repair</h3>
+
+                <p>
+                    AC servicing, installation and maintenance.
+                </p>
+
+                <button type="button">View Providers</button>
+
+            </div>
+
+            <!-- Painting -->
+
+            <div class="service-card" data-service="Painting">
+
+          <span class="service-icon" aria-hidden="true">
+            🎨
+          </span>
+
+                <h3>Painting</h3>
+
+                <p>
+                    Interior and exterior painting services.
+                </p>
+
+                <button type="button">View Providers</button>
+
+            </div>
+
+            <!-- Carpentry -->
+
+            <div class="service-card" data-service="Carpentry">
+
+          <span class="service-icon" aria-hidden="true">
+            🔨
+          </span>
+
+                <h3>Carpentry</h3>
+
+                <p>
+                    Furniture installation and woodwork repairs.
+                </p>
+
+                <button type="button">View Providers</button>
+
+            </div>
+
+            <!-- Nutrition -->
+
+            <div class="service-card" data-service="Nutrition">
+
+          <span class="service-icon" aria-hidden="true">
+            🥗
+          </span>
+
+                <h3>Nutrition</h3>
+
+                <p>
+                    Find a nutritionist for meal planning
+                    and dietary guidance.
+                </p>
+
+                <button type="button">View Providers</button>
+
+            </div>
+
+        </div>
+
+    </section>
+
+    <!-- SERVICE PROVIDERS -->
+
+    <section class="providers" id="providers">
+
+        <h2>Available Service Providers</h2>
+
+        <p>
+            Compare experience and visit charges before booking.
+        </p>
+
+        <div
+                class="provider-container"
+                id="provider-list">
+        </div>
+
+    </section>
+
+    <!-- SERVICE COST ESTIMATOR -->
+
+    <section id="estimate" class="estimate-section">
+
+        <h2>Estimate Your Service Cost</h2>
+
+        <div class="estimate-container">
+
+            <form id="estimate-form" class="estimate-form">
+
+                <label for="estimate-service">
+                    Select Service
+                </label>
+
+                <select id="estimate-service"></select>
+
+                <label for="estimate-provider">
+                    Select Provider
+                </label>
+
+                <select id="estimate-provider"></select>
+
+                <label for="estimate-hours">
+                    Additional Labour Hours
+                </label>
+
+                <input
+                        type="number"
+                        id="estimate-hours"
+                        min="0"
+                        step="0.5"
+                        value="0"
+                >
+
+                <label for="estimate-rate">
+                    Estimated Hourly Charge (₹)
+                </label>
+
+                <input
+                        type="number"
+                        id="estimate-rate"
+                        min="0"
+                        step="0.01"
+                        value="0"
+                >
+
+                <label for="estimate-materials">
+                    Estimated Material Cost (₹)
+                </label>
+
+                <input
+                        type="number"
+                        id="estimate-materials"
+                        min="0"
+                        step="0.01"
+                        value="0"
+                >
+
+            </form>
+
+            <!-- COST BREAKDOWN -->
+
+            <div class="estimate-result">
+
+                <h3>Cost Breakdown</h3>
+
+                <div class="estimate-row">
+
+                    <span>Visit Charge</span>
+
+                    <strong id="estimated-visit">₹0</strong>
+
+                </div>
+
+                <div class="estimate-row">
+
+                    <span>Additional Labour</span>
+
+                    <strong id="estimated-labour">₹0</strong>
+
+                </div>
+
+                <div class="estimate-row">
+
+                    <span>Materials</span>
+
+                    <strong id="estimated-materials">₹0</strong>
+
+                </div>
+
+                <div class="estimate-total" aria-live="polite">
+
+                    <p>Estimated Total</p>
+
+                    <h2 id="estimated-total">₹0</h2>
+
+                </div>
+
+                <p class="estimate-note">
+                    This estimate includes extras.
+                    The booking records the visit charge only.
+                </p>
+
+                <p id="estimate-message" role="status"></p>
+
+                <button
+                        type="button"
+                        id="estimate-book"
+                        disabled>
+                    Continue to Booking
+                </button>
+
+            </div>
+
+        </div>
+
+    </section>
+
+    <!-- HOW IT WORKS -->
+
+    <section class="how-it-works" id="how-it-works">
+
+        <h2>How ServeEase Works</h2>
+
+        <div class="steps-container">
+
+            <div class="step-card">
+
+                <span>01</span>
+
+                <h3>Find a Service</h3>
+
+                <p>
+                    Search by service, provider name or city.
+                </p>
+
+            </div>
+
+            <div class="step-card">
+
+                <span>02</span>
+
+                <h3>Book a Slot</h3>
+
+                <p>
+                    Compare prices and choose an
+                    available date and time.
+                </p>
+
+            </div>
+
+            <div class="step-card">
+
+                <span>03</span>
+
+                <h3>Get It Done</h3>
+
+                <p>
+                    Track your request in My Bookings
+                    until the provider marks it complete.
+                </p>
+
+            </div>
+
+        </div>
+
+    </section>
+
+    <!-- BOOKING FORM -->
+
+    <section class="booking" id="booking">
+
+        <h2>Book Your Service</h2>
+
+        <p class="demo-note">
+            This is a frontend demo. Use fictional contact details.
+        </p>
+
+        <form
+                class="booking-form"
+                id="booking-form"
+                autocomplete="off">
+
+            <label for="fullname">Full Name</label>
+
+            <input
+                    type="text"
+                    id="fullname"
+                    name="fullname"
+                    minlength="2"
+                    maxlength="80"
+                    required
+            >
+
+            <label for="phone">Phone Number</label>
+
+            <input
+                    type="tel"
+                    id="phone"
+                    name="phone"
+                    inputmode="numeric"
+                    pattern="[0-9]{10}"
+                    maxlength="10"
+                    placeholder="10 digits"
+                    required
+            >
+
+            <label for="selected-service">
+                Selected Service
+            </label>
+
+            <input
+                    type="text"
+                    id="selected-service"
+                    name="service"
+                    readonly
+            >
+
+            <label for="selected-provider">
+                Selected Provider
+            </label>
+
+            <input
+                    type="text"
+                    id="selected-provider"
+                    name="provider"
+                    readonly
+            >
+
+            <label for="booking-date">
+                Booking Date
+            </label>
+
+            <input
+                    type="date"
+                    id="booking-date"
+                    name="date"
+                    required
+            >
+
+            <label for="time-slot">Time Slot</label>
+
+            <select id="time-slot" name="time-slot" required>
+
+                <option value="">Select a time slot</option>
+
+                <option value="09:00">9 AM - 11 AM</option>
+
+                <option value="11:00">11 AM - 1 PM</option>
+
+                <option value="14:00">2 PM - 4 PM</option>
+
+                <option value="16:00">4 PM - 6 PM</option>
+
+            </select>
+
+            <label for="address">Address</label>
+
+            <textarea
+                    id="address"
+                    name="address"
+                    rows="4"
+                    maxlength="500"
+                    required></textarea>
+
+            <button type="submit" class="submit-btn">
+                Request Booking
+            </button>
+
+        </form>
+
+    </section>
+
+    <!-- MY BOOKINGS -->
+
+    <section class="bookings" id="bookings">
+
+        <h2>My Bookings</h2>
+
+        <div
+                class="booking-container"
+                id="booking-list"
+                aria-live="polite">
+        </div>
+
+    </section>
+
+    <!-- FREQUENTLY ASKED QUESTIONS -->
+
+    <section class="faq-section" id="faq">
+
+        <div class="faq-intro">
+
+            <span class="faq-label">HELP CENTRE</span>
+
+            <h2>Frequently Asked Questions</h2>
+
+            <p>
+                Find answers about booking and managing a service.
+            </p>
+
+            <a href="#bookings" class="faq-link">
+                View My Bookings →
+            </a>
+
+        </div>
+
+        <div class="faq-container">
+
+            <details class="faq-item" name="faq">
+
+                <summary>How do I book a service?</summary>
+
+                <p>
+                    Choose a provider, pick a date and time,
+                    and select Request Booking.
+                </p>
+
+            </details>
+
+            <details class="faq-item" name="faq">
+
+                <summary>Can I cancel my booking?</summary>
+
+                <p>
+                    Open My Bookings. You can cancel a
+                    pending or confirmed booking.
+                </p>
+
+            </details>
+
+            <details class="faq-item" name="faq">
+
+                <summary>Why is my booking pending?</summary>
+
+                <p>
+                    The provider has yet to accept
+                    or decline your request.
+                </p>
+
+            </details>
+
+            <details class="faq-item" name="faq">
+
+                <summary>How much will a service cost?</summary>
+
+                <p>
+                    Use the
+                    <a href="#estimate">cost estimator</a>
+                    to add labour and materials to the visit fee.
+                </p>
+
+            </details>
+
+            <details class="faq-item" name="faq">
+
+                <summary>
+                    Why are some time slots unavailable?
+                </summary>
+
+                <p>
+                    A slot may have passed, be booked or fall
+                    outside the provider’s working hours.
+                </p>
+
+            </details>
+
+            <details class="faq-item" name="faq">
+
+                <summary>Can I review a service provider?</summary>
+
+                <p>
+                    This demo lets you track and rebook services.
+                    Reviews are not yet available.
+                </p>
+
+            </details>
+
+        </div>
+
+    </section>
+
+    <!-- CONTACT SECTION -->
+
+    <section class="contact-section" id="contact">
+
+        <div class="contact-info">
+
+            <span class="contact-label">GET IN TOUCH</span>
+
+            <h2>How can we help you?</h2>
+
+            <p>
+                Prepare a message here, then copy it
+                into your email app.
+            </p>
+
+            <div class="contact-feature">
+
+                <span aria-hidden="true">📅</span>
+
+                <div>
+
+                    <h3>Booking Support</h3>
+
+                    <p>Get help with your appointments.</p>
+
+                </div>
+
+            </div>
+
+            <div class="contact-feature">
+
+                <span aria-hidden="true">🛠️</span>
+
+                <div>
+
+                    <h3>Service Assistance</h3>
+
+                    <p>Find help with service-related issues.</p>
+
+                </div>
+
+            </div>
+
+            <div class="contact-feature">
+
+                <span aria-hidden="true">💬</span>
+
+                <div>
+
+                    <h3>Feedback</h3>
+
+                    <p>Share your experience with us.</p>
+
+                </div>
+
+            </div>
+
+        </div>
+
+        <!-- CONTACT FORM -->
+
+        <form class="contact-form" id="contact-form">
+
+            <h3>Write a message</h3>
+
+            <label for="contact-name">Full Name</label>
+
+            <input
+                    type="text"
+                    id="contact-name"
+                    placeholder="Enter your name"
+                    minlength="2"
+                    maxlength="80"
+                    autocomplete="name"
+                    required
+            >
+
+            <label for="contact-email">Email Address</label>
+
+            <input
+                    type="email"
+                    id="contact-email"
+                    placeholder="Enter your email"
+                    autocomplete="email"
+                    required
+            >
+
+            <label for="contact-subject">Subject</label>
+
+            <select id="contact-subject" required>
+
+                <option value="">Select a subject</option>
+
+                <option>Booking Issue</option>
+
+                <option>Payment Query</option>
+
+                <option>Service Complaint</option>
+
+                <option>Provider Registration</option>
+
+                <option>Feedback</option>
+
+                <option>Other</option>
+
+            </select>
+
+            <label for="contact-message">Message</label>
+
+            <textarea
+                    id="contact-message"
+                    rows="5"
+                    minlength="10"
+                    maxlength="500"
+                    placeholder="Describe your issue..."
+                    aria-describedby="character-count"
+                    required></textarea>
+
+            <small id="character-count">0 / 500</small>
+
+            <button
+                    type="submit"
+                    class="contact-submit"
+                    id="contact-submit">
+                Copy Message →
+            </button>
+
+            <p id="contact-response" role="status"></p>
+
+        </form>
+
+    </section>
+
+</main>
+
+<!-- FOOTER -->
+
+<footer class="footer">
+
+    <div class="footer-container">
+
+        <div class="footer-column">
+
+            <h3>ServeEase</h3>
+
+            <p>Local services made simple.</p>
+
+        </div>
+
+        <div class="footer-column">
+
+            <h3>Quick Links</h3>
+
+            <a href="#home">Home</a>
+
+            <a href="#services">Services</a>
+
+            <a href="#estimate">Estimate</a>
+
+            <a href="#bookings">My Bookings</a>
+
+            <a href="customer.html">Customer Dashboard</a>
+
+        </div>
+
+        <div class="footer-column">
+
+            <h3>Support</h3>
+
+            <a href="#how-it-works">How It Works</a>
+
+            <a href="#faq">Help &amp; FAQs</a>
+
+            <a href="#contact">Contact Us</a>
+
+        </div>
+
+    </div>
+
+    <p class="copyright">
+        &copy; 2026 ServeEase. All rights reserved.
+    </p>
+
+</footer>
+
+</body>
+</html>

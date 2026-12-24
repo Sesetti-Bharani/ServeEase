@@ -1,0 +1,856 @@
+/* ===================================
+   SERVEEASE - AUTHENTICATION
+=================================== */
+
+:root {
+    --bg: #f6f3ee;
+    --card: #fffdf9;
+    --ink: #293f4c;
+    --muted: #59666e;
+    --line: #e1d8ce;
+    --field: #faf8f5;
+    --edge: #90867e;
+    --accent: #a34f2d;
+    --soft: #f8e9df;
+    --error: #b32828;
+    --ok: #196d46;
+    --shadow: 0 16px 48px #293f4c14;
+}
+
+/* DARK MODE */
+
+body.premium-dark {
+    color-scheme: dark;
+    --bg: #1c272e;
+    --card: #293740;
+    --ink: #fff6ed;
+    --muted: #c2ced3;
+    --line: #50636e;
+    --field: #202d35;
+    --edge: #85969f;
+    --accent: #ffb68d;
+    --soft: #473831;
+    --error: #ffaaa5;
+    --ok: #8ce6b4;
+    --shadow: 0 16px 48px #0003;
+}
+
+/* GENERAL */
+
+*,
+*::before,
+*::after {
+    box-sizing: border-box;
+}
+
+[hidden] {
+    display: none !important;
+}
+
+body, h1, h2, h3, p {
+    margin: 0;
+}
+
+body {
+    min-height: 100vh;
+    background: var(--bg);
+    color: var(--ink);
+    font: 16px/1.5 "Segoe UI", Arial, sans-serif;
+    overflow-wrap: anywhere;
+}
+
+a {
+    color: inherit;
+    text-decoration: none;
+}
+
+button,
+input,
+select {
+    font: inherit;
+    color: inherit;
+}
+
+button,
+select {
+    cursor: pointer;
+}
+
+button:disabled {
+    opacity: 0.55;
+    cursor: not-allowed;
+}
+
+:focus-visible {
+    outline: 3px solid var(--accent);
+    outline-offset: 3px;
+}
+
+/* ===================================
+   HEADER
+=================================== */
+
+.auth-header,
+.topbar-actions {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 12px;
+}
+
+.auth-header {
+    padding: 14px 6%;
+    background: var(--card);
+    border-bottom: 1px solid var(--line);
+}
+
+.logo,
+.picker-brand,
+.recovery-logo {
+    font-size: clamp(24px, 4vw, 31px);
+    font-weight: 800;
+    letter-spacing: -1.3px;
+}
+
+.logo span,
+.recovery-logo span {
+    color: var(--accent);
+}
+
+.language-select {
+    max-width: 100%;
+    padding: 8px 12px;
+    background: var(--field);
+    border: 1px solid var(--line);
+    border-radius: 10px;
+}
+
+/* ===================================
+   MAIN AUTHENTICATION LAYOUT
+=================================== */
+
+.auth-layout,
+.account-picker,
+.auth-card,
+.recovery-card {
+    width: min(1050px, 93%);
+    min-width: 0;
+    margin: clamp(18px, 5vh, 56px) auto;
+    border: 1px solid var(--line);
+    border-radius: 24px;
+    background: var(--card);
+    box-shadow: var(--shadow);
+}
+
+.auth-layout,
+.account-picker {
+    display: grid;
+    grid-template-columns:
+        minmax(0, 9fr)
+        minmax(0, 11fr);
+    overflow: hidden;
+}
+
+.auth-layout > :is(.auth-card, .account-picker) {
+    width: 100%;
+    max-width: none;
+    margin: 0;
+    border: 0;
+    border-radius: 0;
+    box-shadow: none;
+}
+
+.auth-layout:has(> .account-picker) {
+    display: block;
+}
+
+.auth-layout:has(> .account-picker) > .auth-story {
+    display: none;
+}
+
+.auth-card {
+    max-width: 520px;
+    align-self: center;
+}
+
+body :is(
+    .auth-card,
+    .auth-panel,
+    .picker-content,
+    .recovery-card
+) {
+    min-width: 0;
+    padding: clamp(20px, 4vw, 46px);
+}
+
+/* ===================================
+   WELCOME IMAGE
+=================================== */
+
+.auth-story,
+.picker-overlay {
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    gap: 14px;
+    padding: clamp(24px, 4vw, 46px);
+    color: white;
+}
+
+.auth-story,
+.picker-visual {
+    background:
+            #293f4c
+            url("assets/hero.webp")
+            68% 25% / cover no-repeat;
+}
+
+.auth-story {
+    position: relative;
+    isolation: isolate;
+}
+
+.auth-story img,
+.auth-story::after {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    z-index: -1;
+    object-fit: cover;
+    object-position: 68% 25%;
+}
+
+.auth-story::after {
+    content: "";
+}
+
+.auth-story::after,
+.picker-overlay {
+    background: linear-gradient(
+            165deg,
+            #102536c9,
+            #14293505 31%,
+            #102536de 81%,
+            #102536fa
+    );
+}
+
+.picker-overlay {
+    min-height: 100%;
+    justify-content: space-between;
+}
+
+.picker-brand span {
+    color: #ffbe96;
+}
+
+.auth-story h1,
+.picker-visual h2 {
+    font-size: clamp(30px, 3.5vw, 44px);
+    line-height: 1.12;
+    letter-spacing: -1.2px;
+}
+
+.picker-visual-content {
+    max-width: 35ch;
+}
+
+.picker-visual p {
+    margin-top: 14px;
+}
+
+/* ===================================
+   ACCOUNT SELECTION PAGE
+=================================== */
+
+.auth-heading h1,
+.picker-content h1,
+.recovery-card h2 {
+    font-size: clamp(25px, 3vw, 34px);
+    line-height: 1.2;
+    letter-spacing: -0.8px;
+    margin: 8px 0;
+}
+
+.auth-heading p,
+.picker-description,
+.picker-text p,
+.picker-bottom,
+.extra-fields small,
+#strength-text,
+.demo-notice,
+.recovery-card p {
+    color: var(--muted);
+    font-size: 14px;
+}
+
+.auth-heading,
+.picker-description {
+    margin-bottom: 22px;
+}
+
+.picker-label {
+    color: var(--accent);
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 2px;
+}
+
+.picker-option,
+.picker-admin,
+.demo-btn {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 16px;
+    margin-top: 14px;
+    border: 1px solid var(--line);
+    border-radius: 15px;
+    background: var(--card);
+    color: var(--ink);
+    font-weight: 600;
+}
+
+.picker-option:hover,
+.picker-admin:hover,
+.demo-btn:hover {
+    border-color: var(--accent);
+    background: var(--field);
+}
+
+.picker-icon {
+    display: grid;
+    place-items: center;
+    flex: 0 0 46px;
+    height: 46px;
+    background: var(--soft);
+    color: var(--accent);
+    border-radius: 12px;
+}
+
+.provider-icon {
+    background: #e0ebed;
+    color: #293f4c;
+}
+
+.picker-text {
+    min-width: 0;
+}
+
+.picker-text h3 {
+    font-size: 17px;
+}
+
+.picker-text p {
+    font-weight: 400;
+}
+
+.picker-arrow,
+.picker-admin span {
+    margin-left: auto;
+    color: var(--accent);
+    font-size: 21px;
+}
+
+.picker-divider {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-top: 22px;
+    font-size: 13px;
+    color: var(--muted);
+}
+
+.picker-divider::before,
+.picker-divider::after {
+    content: "";
+    height: 1px;
+    flex: 1;
+    background: var(--line);
+}
+
+.picker-admin {
+    padding-block: 9px;
+}
+
+.picker-bottom {
+    text-align: center;
+    margin-top: 20px;
+}
+
+/* ===================================
+   LOGIN AND REGISTRATION
+=================================== */
+
+.change-role,
+.back-link,
+.forgot-link,
+.recovery-back,
+.recovery-login-link {
+    display: inline-block;
+    color: var(--accent);
+    font-size: 14px;
+    font-weight: 600;
+}
+
+.change-role {
+    margin-bottom: 12px;
+}
+
+.forgot-link-container,
+.forgot-link {
+    text-align: right;
+}
+
+a:hover:is(
+    .change-role,
+    .back-link,
+    .forgot-link,
+    .recovery-login-link
+),
+.recovery-back:hover {
+    text-decoration: underline;
+}
+
+/* LOGIN AND REGISTER TABS */
+
+body .auth-tabs {
+    display: flex;
+    gap: 4px;
+    padding: 5px;
+    margin-bottom: 20px;
+    border-radius: 13px;
+    background: var(--bg);
+}
+
+.auth-tabs button {
+    flex: 1;
+    min-width: 0;
+    padding: 10px 6px;
+    border: 0;
+    border-radius: 9px;
+    background: transparent;
+    color: var(--muted);
+    font-weight: 650;
+}
+
+.auth-tabs .active,
+.auth-tabs [aria-selected="true"] {
+    color: var(--accent);
+    background: var(--card);
+    box-shadow: 0 2px 7px #0001;
+}
+
+/* FORM LAYOUT */
+
+#login-form,
+#register-form,
+.se-login-fields,
+.extra-fields,
+.recovery-card form {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 16px;
+    min-width: 0;
+}
+
+body .form-group {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    align-content: start;
+    gap: 6px;
+    margin: 0;
+    min-width: 0;
+}
+
+label {
+    display: block;
+    text-align: left;
+    font-size: 14px;
+    font-weight: 600;
+}
+
+.se-login-fields > label,
+.recovery-card label:not(.recovery-checkbox) {
+    margin-bottom: -10px;
+}
+
+/* INPUT FIELDS */
+
+body form input:not([type="checkbox"]):not([type="radio"]),
+body .form-group select,
+body form select {
+    width: 100%;
+    min-width: 0;
+    min-height: 48px;
+    padding: 11px 13px;
+    border: 1px solid var(--edge);
+    border-radius: 11px;
+    background: var(--field);
+    color: var(--ink);
+    font-size: 16px;
+}
+
+input::placeholder {
+    color: var(--muted);
+    opacity: 1;
+}
+
+input[type="checkbox"] {
+    width: 18px;
+    height: 18px;
+    accent-color: var(--accent);
+}
+
+/* ===================================
+   PASSWORD SHOW AND HIDE
+=================================== */
+
+.se-password-row,
+.password-wrap,
+.form-group:has(> .toggle-password) {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 6px;
+}
+
+.form-group > :is(label, div, small) {
+    grid-column: 1 / -1;
+}
+
+button.toggle-password {
+    position: static;
+    padding: 0 12px;
+    border: 0;
+    border-radius: 10px;
+    background: var(--soft);
+    color: var(--accent);
+    font-size: 14px;
+    font-weight: 700;
+}
+
+/* PASSWORD STRENGTH */
+
+.strength-track {
+    height: 5px;
+    background: var(--line);
+    border-radius: 6px;
+    overflow: hidden;
+}
+
+#strength-bar {
+    height: 100%;
+    width: 0;
+    transition: width 0.25s;
+}
+
+/* ===================================
+   PROVIDER REGISTRATION
+=================================== */
+
+.extra-fields:has(> .form-group) {
+    grid-template-columns:
+        repeat(
+            auto-fit,
+            minmax(min(175px, 100%), 1fr)
+        );
+}
+
+.extra-fields .form-group:has(#provider-service) {
+    grid-column: 1 / -1;
+}
+
+.extra-fields input[type="file"] {
+    display: block;
+    margin-top: 6px;
+    max-width: 100%;
+}
+
+.extra-fields img {
+    max-width: 100%;
+    max-height: 180px;
+    object-fit: contain;
+}
+
+/* ===================================
+   SUBMIT BUTTONS
+=================================== */
+
+form button[type="submit"],
+.auth-btn,
+.recovery-card .recovery-btn {
+    display: block;
+    width: 100%;
+    min-height: 48px;
+    padding: 13px;
+    border: 0;
+    border-radius: 12px;
+    background: #a34f2d;
+    color: white;
+    font-weight: 700;
+    text-align: center;
+}
+
+form button[type="submit"]:hover:enabled,
+.auth-btn:hover:enabled,
+.recovery-card .recovery-btn:hover {
+    background: #7c381f;
+}
+
+/* SUCCESS AND ERROR MESSAGES */
+
+#auth-message,
+#recovery-error {
+    margin: 14px 0;
+    font-size: 14px;
+    font-weight: 600;
+}
+
+#auth-message.error,
+#recovery-error {
+    color: var(--error);
+}
+
+#auth-message.success {
+    color: var(--ok);
+}
+
+#auth-message:empty,
+#recovery-error:empty,
+#strength-text:empty {
+    display: none;
+}
+
+.demo-section,
+.demo-notice {
+    margin-top: 20px;
+    text-align: center;
+}
+
+.demo-buttons {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    justify-content: center;
+}
+
+.demo-notice {
+    padding: 12px;
+    border-radius: 10px;
+    background: var(--bg);
+}
+
+/* ===================================
+   FORGOT PASSWORD PAGE
+=================================== */
+
+.recovery-page {
+    display: grid;
+    place-items: center;
+    min-height: 100dvh;
+}
+
+.recovery-card {
+    max-width: 470px;
+    text-align: center;
+}
+
+.recovery-progress,
+.recovery-checkbox {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    margin: 20px 0;
+}
+
+.recovery-checkbox {
+    justify-content: flex-start;
+    gap: 8px;
+    margin: 0;
+}
+
+.recovery-step,
+.recovery-icon,
+.recovery-success-icon {
+    display: grid;
+    place-items: center;
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    background: var(--soft);
+    color: var(--accent);
+    font-weight: 700;
+}
+
+.recovery-line {
+    width: min(13vw, 56px);
+    height: 3px;
+    background: var(--line);
+}
+
+.recovery-step.active {
+    background: #a34f2d;
+    color: white;
+}
+
+.recovery-progress .completed,
+.recovery-success-icon {
+    background: #207449;
+    color: white;
+}
+
+.recovery-icon,
+.recovery-success-icon {
+    width: 66px;
+    height: 66px;
+    margin: 0 auto;
+    font-size: 30px;
+}
+
+/* OTP */
+
+#recovery-otp {
+    text-align: center;
+    font-size: 23px;
+    letter-spacing: 0.22em;
+    font-weight: 700;
+}
+
+#recovery-email-display {
+    display: block;
+    color: var(--accent);
+}
+
+.demo-code {
+    padding: 12px;
+    border-radius: 10px;
+    background: var(--soft);
+    color: var(--accent);
+}
+
+.recovery-back {
+    border: 0;
+    background: transparent;
+}
+
+.recovery-login-link,
+#recovery-login-link,
+#recovery-success .recovery-btn {
+    margin-top: 18px;
+}
+
+#recovery-success h2 {
+    margin-top: 18px;
+}
+
+/* ===================================
+   RESPONSIVE DESIGN
+=================================== */
+
+@media (max-width: 780px) {
+
+    .auth-layout,
+    .account-picker {
+        grid-template-columns: minmax(0, 1fr);
+        max-width: 530px;
+    }
+
+    .auth-story,
+    .picker-visual {
+        display: none;
+    }
+
+    .picker-option,
+    .picker-admin {
+        gap: 10px;
+        padding: 12px;
+    }
+
+    .picker-icon {
+        flex-basis: 38px;
+        height: 38px;
+    }
+}
+
+/* ===================================
+   ANIMATIONS
+=================================== */
+
+@media (prefers-reduced-motion: no-preference) {
+
+    .auth-layout,
+    .account-picker,
+    .recovery-card,
+    .auth-card {
+        animation: enter 0.3s ease-out;
+    }
+
+    .auth-layout > :is(.auth-card, .account-picker) {
+        animation: none;
+    }
+
+    .picker-option,
+    .picker-admin,
+    button {
+        transition:
+                background-color 0.2s,
+                border-color 0.2s;
+    }
+
+    @keyframes enter {
+
+        from {
+            opacity: 0;
+            transform: translateY(10px);
+        }
+
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+
+    *,
+    *::before,
+    *::after {
+        transition: none !important;
+        animation: none !important;
+    }
+}
+/* SERVEEASE LANGUAGE SELECTOR */
+
+.language-select {
+    width: auto;
+    min-width: 105px;
+    padding: 9px 12px;
+    border: 1px solid var(--border, #e3d9cc);
+    border-radius: 10px;
+    background: var(--surface, #fffdf9);
+    color: var(--text, #293139);
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.25s ease;
+}
+
+.language-select:hover {
+    border-color: var(--primary, #a34f2d);
+}
+
+.language-select:focus {
+    outline: 2px solid var(--primary, #a34f2d);
+    outline-offset: 2px;
+}
+
+@media (max-width: 600px) {
+    .language-select {
+        min-width: 90px;
+        padding: 7px 10px;
+        font-size: 13px;
+    }
+}

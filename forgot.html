@@ -1,0 +1,658 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1">
+
+    <title>Forgot Password | ServeEase</title>
+
+    <link rel="stylesheet" href="auth.css">
+
+    <style>
+
+        [hidden] {
+            display: none !important;
+        }
+
+        .recovery-card {
+            width: 92%;
+            max-width: 480px;
+            margin: 50px auto;
+            padding: 35px;
+            background: var(--surface, #ffffff);
+            border: 1px solid var(--border, #e3d9cc);
+            border-radius: 24px;
+            box-shadow: 0 15px 45px rgba(0,0,0,0.08);
+        }
+
+        .recovery-card h1 {
+            font-size: 28px;
+            margin-bottom: 12px;
+        }
+
+        .recovery-card p {
+            color: var(--muted, #64748b);
+            margin-bottom: 20px;
+        }
+
+        .recovery-card label {
+            display: block;
+            font-weight: 600;
+            margin-bottom: 8px;
+        }
+
+        .recovery-card input:not([type="checkbox"]) {
+            width: 100%;
+            padding: 13px;
+            margin-bottom: 20px;
+            border: 1px solid var(--border, #ddd);
+            border-radius: 10px;
+            background: var(--input, #fafafa);
+            color: var(--text, #293139);
+            font-size: 15px;
+        }
+
+        .recovery-card input:focus {
+            outline: 2px solid var(--primary, #a34f2d);
+        }
+
+        .recovery-steps {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 30px;
+        }
+
+        .recovery-step {
+            width: 40px;
+            height: 40px;
+            display: grid;
+            place-items: center;
+            background: var(--background, #f3eee8);
+            color: var(--muted, #64748b);
+            border-radius: 50%;
+            font-weight: 700;
+        }
+
+        .recovery-step.active {
+            background: var(--primary, #a34f2d);
+            color: white;
+        }
+
+        .recovery-icon {
+            font-size: 40px;
+            margin-bottom: 15px;
+        }
+
+        .otp-preview {
+            padding: 15px;
+            background: var(--background, #f3eee8);
+            border-radius: 12px;
+            text-align: center;
+            margin-bottom: 20px;
+            font-weight: 700;
+            letter-spacing: 2px;
+        }
+
+        .recovery-link {
+            display: block;
+            text-align: center;
+            margin-top: 18px;
+            color: var(--primary, #a34f2d);
+            font-weight: 600;
+            text-decoration: none;
+        }
+
+        .recovery-card button {
+            cursor: pointer;
+        }
+
+        .text-button {
+            display: block;
+            margin: 15px auto;
+            background: transparent;
+            color: var(--primary, #a34f2d);
+            border: none;
+            font-weight: 600;
+        }
+
+        .show-passwords {
+            display: flex !important;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 20px !important;
+            font-size: 14px;
+        }
+
+        #recovery-message {
+            color: #b91c1c;
+            font-size: 14px;
+            margin-bottom: 15px;
+        }
+
+        .demo-warning {
+            font-size: 12px;
+            text-align: center;
+            border-top: 1px solid var(--border, #ddd);
+            padding-top: 20px;
+            margin-top: 25px;
+        }
+
+        .success-icon {
+            width: 75px;
+            height: 75px;
+            display: grid;
+            place-items: center;
+            background: #dcfce7;
+            color: #15803d;
+            border-radius: 50%;
+            font-size: 36px;
+            margin: 0 auto 20px;
+        }
+
+        #step-success {
+            text-align: center;
+        }
+
+        .auth-footer {
+            text-align: center;
+            padding: 20px;
+            font-size: 13px;
+            color: var(--muted, #64748b);
+        }
+
+        @media (max-width: 600px) {
+
+            .recovery-card {
+                margin: 25px auto;
+                padding: 24px;
+            }
+
+            .recovery-card h1 {
+                font-size: 24px;
+            }
+
+        }
+
+    </style>
+
+</head>
+
+<body>
+
+<!-- HEADER -->
+
+<header class="auth-header">
+
+    <a class="logo" href="login.html">
+        Serve<span>Ease</span>
+    </a>
+
+    <a class="back-link" href="login.html">
+        ← Login
+    </a>
+
+</header>
+
+<!-- PASSWORD RECOVERY -->
+
+<main class="recovery-card">
+
+    <!-- PROGRESS INDICATOR -->
+
+    <div class="recovery-steps">
+
+            <span class="recovery-step active" id="indicator-1">
+                1
+            </span>
+
+        <span class="recovery-step" id="indicator-2">
+                2
+            </span>
+
+        <span class="recovery-step" id="indicator-3">
+                3
+            </span>
+
+    </div>
+
+    <div
+            id="recovery-message"
+            role="status"
+            aria-live="polite">
+    </div>
+
+    <!-- STEP 1: EMAIL -->
+
+    <section id="step-email">
+
+        <div class="recovery-icon">🔒</div>
+
+        <h1>Forgot Password?</h1>
+
+        <p>
+            Enter a sample email address to begin
+            the password recovery process.
+        </p>
+
+        <form id="email-form">
+
+            <label for="recovery-email">
+                Email Address
+            </label>
+
+            <input
+                    id="recovery-email"
+                    type="email"
+                    placeholder="Enter your email"
+                    autocomplete="email"
+                    required
+            >
+
+            <button type="submit" class="auth-btn">
+                Get OTP →
+            </button>
+
+        </form>
+
+    </section>
+
+    <!-- STEP 2: OTP VERIFICATION -->
+
+    <section id="step-otp" hidden>
+
+        <div class="recovery-icon">📩</div>
+
+        <h1>Verify Your Email</h1>
+
+        <p>
+            Enter the six-digit demo verification code.
+        </p>
+
+        <div class="otp-preview">
+
+            Demo OTP:
+
+            <span id="demo-otp"></span>
+
+        </div>
+
+        <form id="otp-form">
+
+            <label for="otp-input">
+                Verification Code
+            </label>
+
+            <input
+                    id="otp-input"
+                    type="text"
+                    inputmode="numeric"
+                    autocomplete="one-time-code"
+                    maxlength="6"
+                    pattern="[0-9]{6}"
+                    placeholder="Enter six-digit OTP"
+                    required
+            >
+
+            <button type="submit" class="auth-btn">
+                Verify OTP →
+            </button>
+
+        </form>
+
+        <button
+                type="button"
+                class="text-button"
+                id="resend-otp">
+            Generate New OTP
+        </button>
+
+        <button
+                type="button"
+                class="text-button"
+                id="change-email">
+            Change Email
+        </button>
+
+    </section>
+
+    <!-- STEP 3: NEW PASSWORD -->
+
+    <section id="step-password" hidden>
+
+        <div class="recovery-icon">🔑</div>
+
+        <h1>Create New Password</h1>
+
+        <p>
+            Your sample password must contain
+            at least 8 characters.
+        </p>
+
+        <form id="password-form">
+
+            <label for="new-password">
+                New Password
+            </label>
+
+            <input
+                    id="new-password"
+                    type="password"
+                    minlength="8"
+                    autocomplete="new-password"
+                    placeholder="Enter new password"
+                    required
+            >
+
+            <label for="confirm-new-password">
+                Confirm Password
+            </label>
+
+            <input
+                    id="confirm-new-password"
+                    type="password"
+                    minlength="8"
+                    autocomplete="new-password"
+                    placeholder="Confirm new password"
+                    required
+            >
+
+            <label class="show-passwords">
+
+                <input
+                        type="checkbox"
+                        id="show-passwords"
+                >
+
+                Show passwords
+
+            </label>
+
+            <button type="submit" class="auth-btn">
+                Preview Password Reset →
+            </button>
+
+        </form>
+
+    </section>
+
+    <!-- STEP 4: SUCCESS -->
+
+    <section id="step-success" hidden>
+
+        <div class="success-icon">✓</div>
+
+        <h1>Demo Complete!</h1>
+
+        <p>
+            Your passwords matched successfully.
+            No account password has been changed.
+        </p>
+
+        <a
+                href="login.html"
+                class="auth-btn"
+                style="display:block;text-decoration:none;">
+            Return to Login
+        </a>
+
+    </section>
+
+    <a href="login.html" class="recovery-link">
+        ← Back to Login
+    </a>
+
+    <p class="demo-warning">
+        Frontend demonstration. Use sample details only.
+        No emails are sent or passwords saved.
+    </p>
+
+</main>
+
+<!-- FOOTER -->
+
+<footer class="auth-footer">
+
+    &copy; 2026 ServeEase. All rights reserved.
+
+</footer>
+
+<!-- PASSWORD RECOVERY JAVASCRIPT -->
+
+<script>
+
+    "use strict";
+
+    const $ = id => document.getElementById(id);
+
+    let generatedOTP = "";
+
+    let expiresAt = 0;
+
+    let verified = false;
+
+    let attempts = 0;
+
+    // DISPLAY MESSAGE
+
+    function message(text) {
+
+        $("recovery-message").textContent = text;
+
+    }
+
+    // CHANGE RECOVERY STEP
+
+    function showStep(step) {
+
+        const sections = [
+
+            "step-email",
+            "step-otp",
+            "step-password",
+            "step-success"
+
+        ];
+
+        sections.forEach((id, index) => {
+
+            $(id).hidden = index !== step - 1;
+
+        });
+
+        for (let i = 1; i <= 3; i++) {
+
+            $("indicator-" + i).classList.toggle(
+
+                "active",
+
+                i <= step
+
+            );
+
+        }
+
+        message("");
+
+    }
+
+    // GENERATE DEMO OTP
+
+    function generateOTP() {
+
+        generatedOTP = String(
+
+            Math.floor(100000 + Math.random() * 900000)
+
+        );
+
+        expiresAt = Date.now() + 5 * 60 * 1000;
+
+        verified = false;
+
+        attempts = 0;
+
+        $("demo-otp").textContent = generatedOTP;
+
+        $("otp-input").value = "";
+
+    }
+
+    // STEP 1: SUBMIT EMAIL
+
+    $("email-form").addEventListener("submit", event => {
+
+        event.preventDefault();
+
+        generateOTP();
+
+        showStep(2);
+
+        $("otp-input").focus();
+
+    });
+
+    // STEP 2: VERIFY OTP
+
+    $("otp-form").addEventListener("submit", event => {
+
+        event.preventDefault();
+
+        const enteredOTP = $("otp-input").value.trim();
+
+        if (Date.now() > expiresAt) {
+
+            message("OTP expired. Generate a new OTP.");
+
+            return;
+
+        }
+
+        if (attempts >= 5) {
+
+            message("Too many attempts. Generate a new OTP.");
+
+            return;
+
+        }
+
+        attempts++;
+
+        if (enteredOTP !== generatedOTP) {
+
+            message("Incorrect OTP. Please try again.");
+
+            return;
+
+        }
+
+        verified = true;
+
+        generatedOTP = "";
+
+        showStep(3);
+
+        $("new-password").focus();
+
+    });
+
+    // GENERATE NEW OTP
+
+    $("resend-otp").addEventListener("click", () => {
+
+        generateOTP();
+
+        message("A new demo OTP has been generated.");
+
+    });
+
+    // CHANGE EMAIL
+
+    $("change-email").addEventListener("click", () => {
+
+        generatedOTP = "";
+
+        expiresAt = 0;
+
+        verified = false;
+
+        showStep(1);
+
+    });
+
+    // SHOW OR HIDE PASSWORDS
+
+    $("show-passwords").addEventListener("change", event => {
+
+        const type = event.target.checked
+
+            ? "text"
+
+            : "password";
+
+        $("new-password").type = type;
+
+        $("confirm-new-password").type = type;
+
+    });
+
+    // STEP 3: VALIDATE PASSWORDS
+
+    $("password-form").addEventListener("submit", event => {
+
+        event.preventDefault();
+
+        if (!verified) {
+
+            showStep(1);
+
+            message("Please verify your email first.");
+
+            return;
+
+        }
+
+        const password = $("new-password").value;
+
+        const confirm = $("confirm-new-password").value;
+
+        if (password.length < 8 || !password.trim()) {
+
+            message("Password must contain at least 8 characters.");
+
+            return;
+
+        }
+
+        if (password !== confirm) {
+
+            message("Passwords do not match.");
+
+            return;
+
+        }
+
+        // Clear sample passwords
+
+        $("password-form").reset();
+
+        $("new-password").type = "password";
+
+        $("confirm-new-password").type = "password";
+
+        verified = false;
+
+        showStep(4);
+
+    });
+
+</script>
+
+<script src="language.js"></script>
+
+</body>
+
+</html>

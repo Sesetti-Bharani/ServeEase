@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1">
+
+    <title>Customer Dashboard | ServeEase</title>
+
+    <link rel="stylesheet" href="style.css">
+
+    <style>
+
+        /* CUSTOMER DASHBOARD */
+
+        .customer-content {
+            width: min(900px, 92%);
+            margin: 32px auto 60px;
+            overflow-wrap: anywhere;
+        }
+
+        /* WELCOME SECTION */
+
+        .customer-header {
+            padding: clamp(20px, 4vw, 36px);
+            margin-bottom: 28px;
+            border-radius: 20px;
+            background: var(--slate, #293f4c);
+            color: white;
+        }
+
+        .customer-header h1 {
+            font-size: clamp(26px, 4vw, 36px);
+            line-height: 1.2;
+        }
+
+        #customer-info {
+            margin-top: 10px;
+            color: #e5d6bf;
+        }
+
+        /* BOOKING TOOLBAR */
+
+        .customer-toolbar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin-bottom: 18px;
+        }
+
+        #history-filter {
+            margin: 0;
+            cursor: pointer;
+        }
+
+        .booking-card .book-btn {
+            text-align: center;
+        }
+
+        /* RESPONSIVE DESIGN */
+
+        @media (max-width: 600px) {
+
+            .customer-content {
+                margin-top: 18px;
+            }
+
+            #history-filter {
+                width: 100%;
+                font-size: 16px;
+            }
+
+        }
+
+    </style>
+
+</head>
+
+<body>
+
+<!-- NAVIGATION BAR -->
+
+<header class="navbar">
+
+    <a class="logo" href="index.html">
+        Serve<span>Ease</span>
+    </a>
+
+    <nav aria-label="Customer navigation">
+
+        <a href="index.html">
+            Home
+        </a>
+
+        <a href="index.html#services">
+            Book a Service
+        </a>
+
+        <button type="button"
+                id="customer-logout"
+                class="login_btn">
+
+            Logout
+
+        </button>
+
+    </nav>
+
+</header>
+
+<!-- CUSTOMER DASHBOARD -->
+
+<main class="customer-content">
+
+    <!-- CUSTOMER INFORMATION -->
+
+    <div class="customer-header">
+
+        <h1>Welcome back!</h1>
+
+        <p id="customer-info"></p>
+
+    </div>
+
+    <!-- BOOKING FILTER -->
+
+    <div class="customer-toolbar">
+
+        <h2 id="booking-title">
+            My Bookings
+        </h2>
+
+        <select id="history-filter"
+                class="provider-sort"
+                aria-label="Filter bookings">
+
+            <option value="all">
+                All Bookings
+            </option>
+
+            <option value="active">
+                Active Bookings
+            </option>
+
+            <option value="past">
+                Booking History
+            </option>
+
+        </select>
+
+    </div>
+
+    <!-- BOOKING CARDS -->
+
+    <div id="booking-list"
+         class="booking-container"
+         role="region"
+         aria-labelledby="booking-title"
+         aria-live="polite">
+
+    </div>
+
+    <noscript>
+        Enable JavaScript to view your bookings.
+    </noscript>
+
+</main>
+
+<!-- JAVASCRIPT FILES -->
+
+<script src="customer.js"></script>
+<script src="alerts.js"></script>
+<script src="language.js"></script>
+<script src="language.js"></script>
+</body>
+
+</html>
